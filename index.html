@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Password Check — Personal</title>
+  <style>
+    :root{
+      --bg0:#06130c;
+      --bg1:#071a10;
+      --panel:#0b2416;
+      --panel2:#0a2014;
+      --stroke:rgba(255,255,255,.10);
+      --text:#e9f7ef;
+      --muted:rgba(233,247,239,.70);
+      --green:#25d07c;
+      --green2:#13a75f;
+      --warn:#ffd36e;
+      --bad:#ff8a8a;
+      --shadow:0 24px 80px rgba(0,0,0,.55);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:radial-gradient(1000px 700px at 40% 10%, rgba(37,208,124,.14), transparent 55%),
+                                  radial-gradient(900px 600px at 80% 30%, rgba(19,167,95,.10), transparent 55%),
+                                  linear-gradient(180deg, var(--bg0), var(--bg1));
+              color:var(--text);
+              font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;}
+    .wrap{min-height:100%;display:grid;place-items:center;padding:18px}
+    .shell{width:min(980px,100%); display:grid; gap:14px}
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 16px;
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(11,36,22,.86), rgba(10,32,20,.76));
+      box-shadow: var(--shadow);
+    }
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:38px; height:38px; border-radius:14px;
+      background: radial-gradient(18px 18px at 35% 35%, rgba(37,208,124,.9), rgba(19,167,95,.25));
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+      transform: rotate(25deg);
+      animation: shine 6s linear infinite;
+    }
+    @keyframes shine{ 0%{ transform:translateX(-40%) rotate(25deg)} 100%{transform:translateX(40%) rotate(25deg)}}
+
+    .title{font-weight:900; letter-spacing:.2px; font-size:16px; line-height:1.1}
+    .subtitle{font-size:12px; color:var(--muted); margin-top:2px}
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      font-size:12px; color:rgba(233,247,239,.82);
+      white-space:nowrap;
+    }
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--green); box-shadow:0 0 16px rgba(37,208,124,.6)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    @media (max-width: 860px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(11,36,22,.86), rgba(10,32,20,.72));
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .card h2{margin:0 0 10px; font-size:14px; letter-spacing:.2px}
+    .muted{color:var(--muted); font-size:12px; line-height:1.4}
+
+    .inputRow{
+      display:grid;
+      grid-template-columns: 1fr auto auto;
+      gap:10px;
+      align-items:center;
+      margin-top:10px;
+    }
+    input[type="password"], input[type="text"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.22);
+      color:var(--text);
+      outline:none;
+      font-size:15px;
+    }
+    input:focus{
+      border-color: rgba(37,208,124,.55);
+      box-shadow: 0 0 0 4px rgba(37,208,124,.12);
+    }
+
+    button{
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:11px 12px;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    button:hover{background:rgba(255,255,255,.08)}
+    button:active{transform: translateY(1px)}
+    .primary{
+      background: linear-gradient(180deg, rgba(37,208,124,.20), rgba(19,167,95,.12));
+      border-color: rgba(37,208,124,.35);
+    }
+    .primary:hover{background: linear-gradient(180deg, rgba(37,208,124,.26), rgba(19,167,95,.14));}
+    .ghost{background:rgba(0,0,0,.18)}
+    .smallBtn{padding:11px 10px; font-weight:900; font-size:12px}
+
+    .meter{
+      margin-top:12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.06);
+      height:12px;
+      overflow:hidden;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(37,208,124,.35), rgba(37,208,124,.95));
+      box-shadow: 0 0 18px rgba(37,208,124,.30);
+      transition: width .18s ease;
+    }
+    .stats{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .stat{
+      flex:1;
+      min-width: 170px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      border-radius:14px;
+      padding:10px;
+    }
+    .stat .k{font-size:11px;color:var(--muted)}
+    .stat .v{font-size:14px;font-weight:900;margin-top:3px}
+
+    .twoCols{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:12px;
+    }
+    @media (max-width: 860px){ .twoCols{grid-template-columns:1fr} }
+
+    ul{margin:0; padding-left:18px; color:rgba(233,247,239,.80); font-size:12.5px; line-height:1.55}
+    li{margin:4px 0}
+    .ok{color:#aaf7c8}
+    .bad{color:var(--bad)}
+    .warn{color:var(--warn)}
+
+    .divider{height:1px;background:rgba(255,255,255,.08); margin:12px 0}
+
+    .genRow{
+      display:grid; grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .genRow .field{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.16);
+      border-radius:14px;
+      padding:10px;
+    }
+    .field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+    select, input[type="number"]{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.22);
+      color:var(--text);
+      outline:none;
+    }
+    .checksRow{
+      display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;
+    }
+    .toggle{
+      display:flex; gap:8px; align-items:center;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.05);
+      font-size:12px; color:rgba(233,247,239,.84);
+      cursor:pointer;
+      user-select:none;
+    }
+    .toggle input{accent-color: var(--green)}
+    .toast{
+      position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.55);
+      color: rgba(233,247,239,.92);
+      font-size:12px;
+      opacity:0; pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+    .tiny{font-size:12px;color:rgba(233,247,239,.62); line-height:1.4}
+    .kbd{
+      padding:2px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      font-size:11px;color:rgba(233,247,239,.86);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="shell">
+
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div>
+            <div class="title">Password Check <span style="opacity:.7">— Personal</span></div>
+            <div class="subtitle">Todo se evalúa localmente en tu navegador (no se envía nada).</div>
+          </div>
+        </div>
+        <div class="pill"><span class="dot"></span> Verde profesional · modo seguro</div>
+      </div>
+
+      <div class="grid">
+        <!-- LEFT: Analyzer -->
+        <div class="card">
+          <h2>Evaluar contraseña</h2>
+          <div class="muted">Pega o escribe tu contraseña. Puedes <span class="kbd">Mostrar</span> o <span class="kbd">Copiar</span>. El análisis no guarda nada.</div>
+
+          <div class="inputRow">
+            <input id="pw" type="password" placeholder="Escribe tu contraseña…" autocomplete="new-password" />
+            <button id="toggleVis" class="smallBtn ghost">Mostrar</button>
+            <button id="copyPw" class="smallBtn primary">Copiar</button>
+          </div>
+
+          <div class="meter"><div id="fill" class="fill"></div></div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="k">Nivel</div>
+              <div class="v" id="lvl">—</div>
+            </div>
+            <div class="stat">
+              <div class="k">Puntaje</div>
+              <div class="v" id="score">0 / 100</div>
+            </div>
+            <div class="stat">
+              <div class="k">Entropía (aprox)</div>
+              <div class="v" id="entropy">— bits</div>
+            </div>
+            <div class="stat">
+              <div class="k">Crack (aprox)</div>
+              <div class="v" id="crack">—</div>
+            </div>
+          </div>
+
+          <div class="checksRow">
+            <label class="toggle"><input id="checkCommon" type="checkbox" checked> advertir contraseñas comunes</label>
+            <label class="toggle"><input id="checkDates" type="checkbox" checked> detectar fechas / patrones</label>
+          </div>
+
+          <div class="twoCols">
+            <div class="card" style="padding:12px; box-shadow:none; background:rgba(0,0,0,.14)">
+              <h2 style="margin:0 0 8px;font-size:13px">Checklist</h2>
+              <ul id="checklist"></ul>
+            </div>
+            <div class="card" style="padding:12px; box-shadow:none; background:rgba(0,0,0,.14)">
+              <h2 style="margin:0 0 8px;font-size:13px">Recomendaciones</h2>
+              <ul id="tips"></ul>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="tiny">
+            Recomendación real: usa un <b>gestor de contraseñas</b> + <b>2FA</b>. La mejor contraseña es la que no reutilizas nunca.
+          </div>
+        </div>
+
+        <!-- RIGHT: Generator -->
+        <div class="card">
+          <h2>Generador (personal)</h2>
+          <div class="muted">Genera una contraseña fuerte. Luego cópiala y guárdala en tu gestor.</div>
+
+          <div class="genRow">
+            <div class="field">
+              <label for="len">Longitud</label>
+              <input id="len" type="number" min="8" max="64" value="16"/>
+            </div>
+            <div class="field">
+              <label for="style">Estilo</label>
+              <select id="style">
+                <option value="random" selected>Random (máxima fuerza)</option>
+                <option value="memorable">Memorable (tipo frase)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="checksRow" style="margin-top:12px">
+            <label class="toggle"><input id="gUpper" type="checkbox" checked> A-Z</label>
+            <label class="toggle"><input id="gLower" type="checkbox" checked> a-z</label>
+            <label class="toggle"><input id="gDigits" type="checkbox" checked> 0-9</label>
+            <label class="toggle"><input id="gSymbols" type="checkbox" checked> símbolos</label>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="inputRow" style="grid-template-columns:1fr auto auto;">
+            <input id="genOut" type="text" readonly placeholder="Genera una contraseña…"/>
+            <button id="gen" class="primary">Generar</button>
+            <button id="copyGen" class="ghost">Copiar</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="tiny">
+            Tip: para uso personal, apunta a <b>16+ caracteres</b>. Si activas “memorable”, igual evita fechas, nombres y patrones.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copiado ✅</div>
+
+<script>
+(() => {
+  const pw = document.getElementById('pw');
+  const toggleVis = document.getElementById('toggleVis');
+  const copyPw = document.getElementById('copyPw');
+  const fill = document.getElementById('fill');
+  const lvlEl = document.getElementById('lvl');
+  const scoreEl = document.getElementById('score');
+  const entropyEl = document.getElementById('entropy');
+  const crackEl = document.getElementById('crack');
+  const checklistEl = document.getElementById('checklist');
+  const tipsEl = document.getElementById('tips');
+  const checkCommon = document.getElementById('checkCommon');
+  const checkDates = document.getElementById('checkDates');
+
+  const lenEl = document.getElementById('len');
+  const styleEl = document.getElementById('style');
+  const gUpper = document.getElementById('gUpper');
+  const gLower = document.getElementById('gLower');
+  const gDigits = document.getElementById('gDigits');
+  const gSymbols = document.getElementById('gSymbols');
+  const genOut = document.getElementById('genOut');
+  const genBtn = document.getElementById('gen');
+  const copyGen = document.getElementById('copyGen');
+
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg="Copiado ✅"){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toast.classList.remove('show'), 1100);
+  }
+
+  async function copyToClipboard(text){
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast("Copiado ✅");
+    }catch{
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast("Copiado ✅");
+    }
+  }
+
+  // --- Heurísticas / detecciones ---
+  const commonList = new Set([
+    "123456","123456789","qwerty","password","111111","123123","admin","letmein",
+    "iloveyou","000000","abc123","password1","welcome","monkey","dragon",
+    "qwerty123","12345678","1q2w3e4r","senha","passw0rd"
+  ]);
+
+  function hasUpper(s){ return /[A-ZÁÉÍÓÚÑ]/.test(s); }
+  function hasLower(s){ return /[a-záéíóúñ]/.test(s); }
+  function hasDigit(s){ return /\d/.test(s); }
+  function hasSymbol(s){ return /[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/.test(s); }
+
+  function uniqueRatio(s){
+    const set = new Set([...s]);
+    return set.size / Math.max(1, s.length);
+  }
+  function hasRepeats(s){ return /(.)\1{2,}/.test(s); } // aaa / 111 / !!!
+  function hasSequential(s){
+    const t = s.toLowerCase();
+    const seqs = ["abcdefghijklmnopqrstuvwxyz","0123456789"];
+    for (const seq of seqs){
+      for (let i=0;i<seq.length-3;i++){
+        if (t.includes(seq.slice(i,i+4))) return true;
+      }
+    }
+    if (t.includes("qwert") || t.includes("asdf") || t.includes("zxcv")) return true;
+    return false;
+  }
+  function looksLikeDate(s){
+    // 20240129, 29-01-2026, 01/29/2026, 1998 etc.
+    return /\b(19|20)\d{2}\b/.test(s) || /\b\d{1,2}[\/\-\.]\d{1,2}[\/\-\.](\d{2}|\d{4})\b/.test(s);
+  }
+  function commonWordPenalty(s){
+    const t = s.toLowerCase();
+    if (commonList.has(t)) return 35;
+    let p = 0;
+    if (t.includes("password")) p += 20;
+    if (t.includes("admin")) p += 15;
+    if (t.includes("qwerty")) p += 15;
+    return p;
+  }
+
+  function charsetSize(s){
+    let size = 0;
+    if (/[a-záéíóúñ]/.test(s)) size += 26;
+    if (/[A-ZÁÉÍÓÚÑ]/.test(s)) size += 26;
+    if (/\d/.test(s)) size += 10;
+    if (/[^A-Za-z0-9ÁÉÍÓÚÑáéíóúñ]/.test(s)) size += 33; // aprox símbolos comunes
+    return Math.max(1, size);
+  }
+
+  function entropyBits(s){
+    // Entropía aproximada = L * log2(charset)
+    const cs = charsetSize(s);
+    const bits = s.length * Math.log2(cs);
+    return bits;
+  }
+
+  function formatTime(seconds){
+    if (!isFinite(seconds) || seconds <= 0) return "—";
+    const m=60, h=3600, d=86400, y=31536000;
+    if (seconds < m) return `${Math.round(seconds)}s`;
+    if (seconds < h) return `${Math.round(seconds/m)}m`;
+    if (seconds < d) return `${Math.round(seconds/h)}h`;
+    if (seconds < y) return `${(seconds/d).toFixed(1)} días`;
+    return `${(seconds/y).toFixed(1)} años`;
+  }
+
+  function crackEstimate(s, score){
+    // Heurística: a mayor score, asumimos resistencia mejor a ataques de diccionario/patrones,
+    // pero seguimos usando un guess/sec "offline" genérico.
+    const guessesPerSec = score < 40 ? 1e9 : score < 70 ? 5e9 : 1e10;
+    const cs = charsetSize(s);
+    const space = Math.pow(cs, s.length);
+    const avgSeconds = (space/2) / guessesPerSec;
+    return "~" + formatTime(avgSeconds);
+  }
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b,v)); }
+
+  function li(text, cls){
+    const el = document.createElement('li');
+    el.textContent = text;
+    if (cls) el.className = cls;
+    return el;
+  }
+
+  function analyze(s){
+    if (!s) return {score:0, level:"—", bits:0, crack:"—", checks:[], tips:["Escribe una contraseña para evaluar."], pct:0};
+
+    let score = 0;
+
+    // 1) Longitud (lo más importante)
+    if (s.length >= 8) score += 12;
+    if (s.length >= 12) score += 22;
+    if (s.length >= 16) score += 18;
+    if (s.length >= 20) score += 10;
+
+    // 2) Variedad
+    const upper = hasUpper(s);
+    const lower = hasLower(s);
+    const digit = hasDigit(s);
+    const sym = hasSymbol(s);
+
+    score += lower ? 10 : 0;
+    score += upper ? 10 : 0;
+    score += digit ? 10 : 0;
+    score += sym ? 14 : 0;
+
+    // 3) Entropía (bonus)
+    const bits = entropyBits(s);
+    if (bits >= 45) score += 6;
+    if (bits >= 60) score += 8;
+    if (bits >= 75) score += 6;
+
+    // 4) Penalizaciones
+    const ur = uniqueRatio(s);
+    if (ur < 0.55) score -= 14;
+    if (hasRepeats(s)) score -= 10;
+    if (hasSequential(s)) score -= 14;
+
+    // “comunes”
+    if (checkCommon.checked) score -= commonWordPenalty(s);
+
+    // “fechas/patrones”
+    const dateLike = checkDates.checked && looksLikeDate(s);
+    if (dateLike) score -= 10;
+
+    // Bonus final por buen mix + longitud
+    if (s.length >= 14 && upper && lower && digit && sym) score += 10;
+
+    score = clamp(Math.round(score), 0, 100);
+
+    let level = "Débil";
+    if (score >= 85) level = "Excelente";
+    else if (score >= 70) level = "Fuerte";
+    else if (score >= 45) level = "Media";
+
+    const checks = [
+      { ok: s.length >= 12, text: "Longitud ≥ 12 (recomendado)" },
+      { ok: s.length >= 16, text: "Longitud ≥ 16 (ideal personal)" },
+      { ok: lower, text: "Incluye minúsculas" },
+      { ok: upper, text: "Incluye mayúsculas" },
+      { ok: digit, text: "Incluye números" },
+      { ok: sym, text: "Incluye símbolos" },
+      { ok: !hasRepeats(s), text: "Evita repeticiones obvias (aaa/111)" },
+      { ok: !hasSequential(s), text: "Evita secuencias (abcd/1234/qwert)" },
+      { ok: ur >= 0.60, text: "Buena variedad de caracteres" },
+      { ok: !(checkCommon.checked && commonWordPenalty(s) > 0), text: "No parece común (lista local)" },
+      { ok: !(dateLike), text: "No parece fecha/patrón típico" },
+    ];
+
+    const tips = [];
+    if (s.length < 12) tips.push("Sube a 12–16+ caracteres (lo que más mejora la seguridad).");
+    if (s.length < 16) tips.push("Para uso personal, apunta a 16+ caracteres si puedes.");
+    if (!(upper && lower)) tips.push("Mezcla mayúsculas y minúsculas (o usa una frase con palabras variadas).");
+    if (!digit) tips.push("Agrega 1–2 números (evita ponerlos siempre al final).");
+    if (!sym) tips.push("Agrega símbolos (mejor si van en medio, no solo al final).");
+    if (hasSequential(s)) tips.push("Evita secuencias: 1234, abcd, qwerty, etc.");
+    if (hasRepeats(s)) tips.push("Evita repeticiones: aaa, 111, !!!.");
+    if (checkCommon.checked && commonWordPenalty(s) > 0) tips.push("Evita palabras comunes (password/admin/qwerty). Usa algo único y largo.");
+    if (dateLike) tips.push("Evita fechas (años, cumpleaños, formatos 29/01/2026).");
+    if (tips.length === 0) tips.push("Está muy bien. Guárdala en un gestor y activa 2FA.");
+
+    return { score, level, bits, crack: crackEstimate(s, score), checks, tips, pct: score };
+  }
+
+  function setUI(result){
+    fill.style.width = result.pct + "%";
+
+    // Ajuste de intensidad verde según score (más score => más glow)
+    const glow = 0.12 + (result.score/100)*0.22;
+    fill.style.boxShadow = `0 0 18px rgba(37,208,124,${glow})`;
+
+    lvlEl.textContent = result.level;
+    scoreEl.textContent = `${result.score} / 100`;
+    entropyEl.textContent = result.bits ? `${Math.round(result.bits)} bits` : "— bits";
+    crackEl.textContent = result.crack;
+
+    checklistEl.innerHTML = "";
+    for (const c of result.checks){
+      checklistEl.appendChild(li(c.text, c.ok ? "ok" : "bad"));
+    }
+
+    tipsEl.innerHTML = "";
+    for (const t of result.tips){
+      tipsEl.appendChild(li(t, t.includes("Evita") ? "warn" : ""));
+    }
+  }
+
+  function render(){
+    const r = analyze(pw.value);
+    setUI(r);
+  }
+
+  toggleVis.addEventListener('click', () => {
+    pw.type = (pw.type === "password") ? "text" : "password";
+    toggleVis.textContent = (pw.type === "password") ? "Mostrar" : "Ocultar";
+  });
+
+  copyPw.addEventListener('click', () => {
+    if (!pw.value) return showToast("Nada que copiar");
+    copyToClipboard(pw.value);
+  });
+
+  pw.addEventListener('input', render);
+  checkCommon.addEventListener('change', render);
+  checkDates.addEventListener('change', render);
+
+  // --- Generator ---
+  function randInt(n){ return Math.floor(Math.random()*n); }
+
+  function generateRandom(len, pools){
+    const all = pools.join('');
+    if (!all) return "";
+    // Garantiza al menos 1 de cada pool seleccionado
+    const out = [];
+    for (const pool of pools) out.push(pool[randInt(pool.length)]);
+    while (out.length < len) out.push(all[randInt(all.length)]);
+    // Shuffle
+    for (let i=out.length-1;i>0;i--){
+      const j = randInt(i+1);
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out.slice(0,len).join('');
+  }
+
+  const WORDS = [
+    "verde","nube","costa","foco","luz","código","metal","diente","marea","brisa","puma",
+    "café","sol","delta","ruta","cobre","sello","pulso","cristal","sombra","feria","lima",
+    "motor","plano","suma","clave","firme","punto","vivo","tacto","faro","bucle"
+  ];
+
+  function generateMemorable(len){
+    // estilo frase: palabra-Palabra-num-símbolo (sin parecer fecha)
+    const sym = "!@#$%&*+-_?";
+    let s = "";
+    while (s.length < len){
+      const w1 = WORDS[randInt(WORDS.length)];
+      const w2 = WORDS[randInt(WORDS.length)];
+      const cap = w2.charAt(0).toUpperCase() + w2.slice(1);
+      const num = String(randInt(90)+10); // 10-99
+      const sep = sym[randInt(sym.length)];
+      const piece = `${w1}${sep}${cap}${sep}${num}`;
+      s = s ? (s + "-" + piece) : piece;
+      if (s.length > len) break;
+    }
+    return s.slice(0, len);
+  }
+
+  function doGenerate(){
+    let L = parseInt(lenEl.value, 10);
+    if (!Number.isFinite(L)) L = 16;
+    L = clamp(L, 8, 64);
+    lenEl.value = String(L);
+
+    const style = styleEl.value;
+
+    if (style === "memorable"){
+      genOut.value = generateMemorable(L);
+      return;
+    }
+
+    const pools = [];
+    if (gUpper.checked) pools.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    if (gLower.checked) pools.push("abcdefghijklmnopqrstuvwxyz");
+    if (gDigits.checked) pools.push("0123456789");
+    if (gSymbols.checked) pools.push("!@#$%^&*()-_=+[]{};:,.?/|~");
+
+    // si el usuario desmarca todo, fallback
+    if (pools.length === 0) pools.push("abcdefghijklmnopqrstuvwxyz");
+
+    genOut.value = generateRandom(L, pools);
+  }
+
+  genBtn.addEventListener('click', () => doGenerate());
+  copyGen.addEventListener('click', () => {
+    if (!genOut.value) return showToast("Nada que copiar");
+    copyToClipboard(genOut.value);
+  });
+
+  // Quick shortcuts
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "g"){
+      e.preventDefault();
+      doGenerate();
+      showToast("Generada ✅");
+    }
+  });
+
+  // init
+  render();
+  doGenerate();
+})();
+</script>
+</body>
+</html>
